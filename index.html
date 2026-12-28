@@ -160,13 +160,13 @@ const sample=id=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://ww
 const missing=new Set();
 function noPhoto(img,id){img.onerror=null;missing.add(id);img.src=sample(id)}
 ART.K01=ART.KIT=P("M36 24q14-20 28 0")+R(22,24,56,64,"#a3155f")+R(32,54,36,26,"#d4a738")+pen(40,"#2f9bd6");
-const kit=document.getElementById("kitimg");kit.onerror=()=>noPhoto(kit,"KIT");kit.src="images/kit/KIT.jpg";
+const kit=document.getElementById("kitimg");kit.onerror=()=>noPhoto(kit,"KIT");kit.src="kit/KIT.jpg";
 const FOLDER={K:"kit",W:"writing",P:"notebooks",O:"desk",F:"files",C:"combos"};
 function draw(){
   $("tabs").innerHTML=["All",...Object.keys(CATALOGUE)].map(c=>`<button class="tab" data-tab="${c}" aria-pressed="${c===view}">${c}</button>`).join("");
   $("shop").innerHTML=Object.entries(CATALOGUE).filter(([c])=>view==="All"||c===view).map(([c,items])=>`<h2>${c}</h2><div class="grid">${items.map(([id,n,d,price])=>{
     const q=cart[id]||0;
-    return `<article class="card"><button class="pic" data-zoom="${id}" aria-label="View ${n}"><img alt="${n}" src="${missing.has(id)?sample(id):`images/${FOLDER[id[0]]}/${id}.jpg`}" onerror="noPhoto(this,'${id}')"></button><h3>${n}</h3><p>${d}</p><div class="foot"><span class="price">${price?"₹"+price:"Ask price"}</span>${q?`<div class="qty"><button data-id="${id}" data-n="-1" aria-label="Remove one ${n}">−</button>${q}<button data-id="${id}" data-n="1" aria-label="Add one ${n}">+</button></div>`:`<button class="add" data-id="${id}" data-n="1" aria-label="Add ${n}">Add</button>`}</div></article>`}).join("")}</div>`).join("");
+    return `<article class="card"><button class="pic" data-zoom="${id}" aria-label="View ${n}"><img alt="${n}" src="${missing.has(id)?sample(id):`${FOLDER[id[0]]}/${id}.jpg`}" onerror="noPhoto(this,'${id}')"></button><h3>${n}</h3><p>${d}</p><div class="foot"><span class="price">${price?"₹"+price:"Ask price"}</span>${q?`<div class="qty"><button data-id="${id}" data-n="-1" aria-label="Remove one ${n}">−</button>${q}<button data-id="${id}" data-n="1" aria-label="Add one ${n}">+</button></div>`:`<button class="add" data-id="${id}" data-n="1" aria-label="Add ${n}">Add</button>`}</div></article>`}).join("")}</div>`).join("");
   const n=chosen().reduce((t,p)=>t+cart[p[0]],0);
   $("total").textContent="₹"+sum()+(cart.K01?" + kit price":"");
   $("count").textContent=n?`${n} item${n>1?"s":""} in your order`:"Your order is empty";
