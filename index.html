@@ -115,6 +115,12 @@ header{border-bottom:3px solid #d4a738}
 #items li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #dfc48c}
 #items b{white-space:nowrap}
 #sumline{font-weight:800;font-size:19px;margin-bottom:8px}
+.sub{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#items li span{flex:1}
+#packed .del{color:#a3155f;font-weight:800;font-size:13px}
+#items li{align-items:center;flex-wrap:wrap}
+#packed .step{display:flex;align-items:center;gap:8px;font-weight:800}
+#packed .step button{width:32px;height:32px;border-radius:4px;background:#a3155f;color:#fff;font-size:18px;text-decoration:none}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
 </head>
@@ -130,7 +136,7 @@ const WHATSAPP="919566221154";
 // [code, name, details, price]
 const CATALOGUE={
 "All-in-One Student Kit":[["K01","All-in-One Student Kit","Tell us your class and we will confirm the contents and price",0]],
-"Writing":[["W01","Matte Gel Pen (Black)","0.5 mm smooth quick-dry ink (Pack of 5)",99],["W02","Classic Ballpoint Pen (Blue)","0.7 mm low-viscosity grip (Pack of 10)",99],["W03","Pastel Highlighter Set","Chisel tip, smudge-resistant (Set of 4)",149],["W04","Permanent Marker","Bullet tip, waterproof (Pack of 2)",79],["W05","HB Graphite Pencils","Hexagonal barrel with eraser (Pack of 10)",69]],
+"Writing":[["W11","₹5 Pen","Single pen",5],["W12","₹6 Pen","Single pen",6],["W13","₹7 Pen","Single pen",7],["W14","₹10 Pen","Single pen",10],["W21","₹4 Pencil","Single pencil",4],["W22","₹5 Pencil","Single pencil",5],["W23","₹6 Pencil","Single pencil",6],["W24","₹7 Pencil","Single pencil",7],["W01","Matte Gel Pen (Black)","0.5 mm smooth quick-dry ink (Pack of 5)",99],["W02","Classic Ballpoint Pen (Blue)","0.7 mm low-viscosity grip (Pack of 10)",99],["W03","Pastel Highlighter Set","Chisel tip, smudge-resistant (Set of 4)",149],["W04","Permanent Marker","Bullet tip, waterproof (Pack of 2)",79],["W05","HB Graphite Pencils","Hexagonal barrel with eraser (Pack of 10)",69]],
 "Notebooks":[["P01","Kraft Spiral Notebook","A5 ruled 80 GSM, twin-wire bind (160 pages)",99],["P02","Hardcover Work Journal","Ribbon bookmark, elastic strap (A5, 192 pages)",249],["P03","Pastel Sticky Notes Cube","Self-adhesive square notes (4 colors, 200)",99]],
 "Desk Organization":[["O01","Mesh Pen Holder","Scratch-resistant round desk cup",99],["O02","3-Slot Desk Organizer","Matte metal, compartments for pens and clips",229]],
 "Files & Tools":[["F01","L-Shape Clear Folders","Tear-resistant transparent A4 sleeves",99],["F02","Metal Binder Clips","Assorted sizes (19 mm and 25 mm, box of 12)",69],["F03","Compact Stapler No. 10","Includes 1 box of staple pins",129]],
@@ -167,9 +173,18 @@ const missing=new Set();
 function noPhoto(img,id){img.onerror=null;missing.add(id);img.src=sample(id)}
 ART.K01=ART.KIT=P("M36 24q14-20 28 0")+R(22,24,56,64,"#a3155f")+R(32,54,36,26,"#d4a738")+pen(40,"#2f9bd6");
 const FOLDER={K:"kit",W:"writing",P:"notebooks",O:"desk",F:"files",C:"combos"};
+// Pen and pencil tabs inside Writing
+let kind="All",rate=0;
+const KIND={Pens:/^W(0[12]|1\d)/,Pencils:/^W(05|2\d)/};
+const RATES={Pens:[5,6,7,10],Pencils:[4,5,6,7]};
+const show=(id,price)=>kind==="All"||(KIND[kind].test(id)&&(!rate||price===rate));
+const chip=(attr,val,text,on)=>`<button class="tab" data-${attr}="${val}" aria-pressed="${on}">${text}</button>`;
+const subTabs=()=>`<div class="sub">${["All","Pens","Pencils"].map(k=>chip("kind",k,k,k===kind)).join("")}</div>`+(kind==="All"?"":`<div class="sub">${[0,...RATES[kind]].map(r=>chip("rate",r,r?"₹"+r:"All prices",r===rate)).join("")}</div>`);
+[11,12,13,14].forEach(n=>ART["W"+n]=pen(45,"#2f6fd6"));
+[21,22,23,24].forEach(n=>ART["W"+n]=pen(45,"#f5b82e"));
 function draw(){
   $("tabs").innerHTML=["All",...Object.keys(CATALOGUE)].map(c=>`<button class="tab" data-tab="${c}" aria-pressed="${c===view}">${c}</button>`).join("");
-  $("shop").innerHTML=Object.entries(CATALOGUE).filter(([c])=>view==="All"||c===view).map(([c,items])=>`<h2>${c}</h2><div class="grid">${items.map(([id,n,d,price])=>{
+  $("shop").innerHTML=Object.entries(CATALOGUE).filter(([c])=>view==="All"||c===view).map(([c,items])=>`<h2>${c}</h2>${c==="Writing"?subTabs():""}<div class="grid">${items.filter(p=>c!=="Writing"||show(p[0],p[3])).map(([id,n,d,price])=>{
     const q=cart[id]||0;
     return `<article class="card"><button class="pic" data-zoom="${id}" aria-label="View ${n}"><img alt="${n}" src="${missing.has(id)?sample(id):`${FOLDER[id[0]]}/${id}.jpg`}" onerror="noPhoto(this,'${id}')"></button><h3>${n}</h3><p>${d}</p><div class="foot"><span class="price">${price?"₹"+price:"Ask price"}</span>${q?`<div class="qty"><button data-id="${id}" data-n="-1" aria-label="Remove one ${n}">−</button>${q}<button data-id="${id}" data-n="1" aria-label="Add one ${n}">+</button></div>`:`<button class="add" data-id="${id}" data-n="1" aria-label="Add ${n}">Add</button>`}</div></article>`}).join("")}</div>`).join("");
   const n=chosen().reduce((t,p)=>t+cart[p[0]],0);
@@ -179,6 +194,16 @@ function draw(){
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.zoom){document.getElementById("zoomimg").src=b.firstElementChild.src;document.getElementById("zoomimg").alt=b.firstElementChild.alt;document.getElementById("zoom").showModal();return}
+  if(b.dataset.del||b.dataset.step){
+    const k=b.dataset.del||b.dataset.step;
+    cart[k]=b.dataset.del?0:Math.max(0,cart[k]+Number(b.dataset.by));
+    try{localStorage.setItem("cart",JSON.stringify(cart))}catch(e){}
+    draw();
+    if(chosen().length)$("order").onclick();else $("packed").close();
+    return;
+  }
+  if(b.dataset.kind){kind=b.dataset.kind;rate=0;draw();return}
+  if(b.dataset.rate){rate=Number(b.dataset.rate);draw();return}
   if(b.dataset.tab){view=b.dataset.tab;draw();$("shop").scrollIntoView();return}
   if(b.dataset.id){
     const id=b.dataset.id;cart[id]=Math.max(0,(cart[id]||0)+Number(b.dataset.n));
@@ -190,7 +215,7 @@ $("order").onclick=()=>{
   if(!chosen().length){$("count").textContent="Add an item first";return}
   const msg="Hello DESK 99! I would like to place an order:\n\n"+chosen().map(p=>`• ${p[1]} (D99-${p[0]}): ${cart[p[0]]} x ${p[3]?"₹"+p[3]:"(price to be confirmed)"}`).join("\n")+`\n\n*Total: ₹${sum()}${cart.K01?" + kit price":""}*\n\nPlease share payment details and delivery time.`;
   document.getElementById("send").href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
-  document.getElementById("items").innerHTML=chosen().map(p=>`<li><span>${p[1]} × ${cart[p[0]]}</span><b>${p[3]?"₹"+p[3]*cart[p[0]]:"Ask price"}</b></li>`).join("");
+  document.getElementById("items").innerHTML=chosen().map(p=>`<li><span>${p[1]}</span><div class="step"><button type="button" data-step="${p[0]}" data-by="-1" aria-label="Reduce ${p[1]}">−</button>${cart[p[0]]}<button type="button" data-step="${p[0]}" data-by="1" aria-label="Add one ${p[1]}">+</button></div><b>${p[3]?"₹"+p[3]*cart[p[0]]:"Ask price"}</b><button type="button" class="del" data-del="${p[0]}" aria-label="Remove ${p[1]}">Remove</button></li>`).join("");
   document.getElementById("sumline").textContent="Total: ₹"+sum()+(cart.K01?" + kit price":"");
   document.getElementById("packed").showModal();
 };
